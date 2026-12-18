@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import { Link } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import BrandLogo from '@/components/ui/BrandLogo';
 import { colors } from '@/constants/theme';
 import { useAuthStore } from '@/store/authStore';
 import ScreenContainer from '@/components/ui/ScreenContainer';
@@ -35,9 +35,7 @@ export default function LoginScreen() {
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScreenContainer contentStyle={{ paddingTop: 56 }}>
         <AnimatedItem index={0} style={{ alignItems: 'center', gap: 14, marginBottom: 32 }}>
-          <View style={{ width: 64, height: 64, borderRadius: 20, backgroundColor: colors.surfaceHigh, borderWidth: 1, borderColor: colors.glassBorder, alignItems: 'center', justifyContent: 'center' }}>
-            <Ionicons name="speedometer-outline" size={32} color={colors.text} />
-          </View>
+          <BrandLogo size={88} />
           <View style={{ alignItems: 'center', gap: 4 }}>
             <AppText variant="h1" style={{ fontSize: 30, letterSpacing: -0.5 }}>MotoCare</AppText>
             <AppText variant="body" color={colors.textMuted}>Servis motor, tertata rapi.</AppText>

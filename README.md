@@ -41,3 +41,9 @@ npx expo export --platform web
 ```
 
 Tests cover Laravel response envelopes, pagination, numeric/decimal adapters, payloads, unavailable slots, token expiry, customer-only login, home section loading/empty/error cards, screen refocus, account/query isolation, and async response ordering.
+
+## Brand assets
+
+The supplied logo is kept unchanged at `assets/brand/logo.png`. `BrandLogo` displays it with a light backing so the dark gear remains visible on the dark theme. Authentication screens and the home hero use this component. App icons, Android adaptive foreground, web favicon, and native splash are configured in `app.json`.
+
+To regenerate platform sizes after replacing the source logo, run `node scripts/prepare-brand-assets.cjs`. This uses the existing Expo asset utilities and does not redraw the logo. iOS and Android launcher/splash changes require a new native build; Expo Go does not fully preview the standalone splash.

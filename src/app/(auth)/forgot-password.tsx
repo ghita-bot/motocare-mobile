@@ -6,6 +6,7 @@ import { authService } from '@/services/authService';
 import ScreenContainer from '@/components/ui/ScreenContainer';
 import AppHeader from '@/components/ui/AppHeader';
 import AppText from '@/components/ui/AppText';
+import BrandLogo from '@/components/ui/BrandLogo';
 import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import AnimatedItem from '@/components/reactbits/AnimatedItem';
@@ -48,6 +49,7 @@ export default function ForgotPasswordScreen() {
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScreenContainer aurora header={<AppHeader title="" />}>
         <AnimatedItem key={step} style={{ gap: 14 }}>
+          <BrandLogo size={56} />
           <View>
             <AppText variant="h1">{step === 1 ? 'Lupa Password' : 'Reset Password'}</AppText>
             <AppText variant="body" color={colors.textMuted}>

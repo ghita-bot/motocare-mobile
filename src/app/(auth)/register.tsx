@@ -6,6 +6,7 @@ import { useAuthStore } from '@/store/authStore';
 import ScreenContainer from '@/components/ui/ScreenContainer';
 import AppHeader from '@/components/ui/AppHeader';
 import AppText from '@/components/ui/AppText';
+import BrandLogo from '@/components/ui/BrandLogo';
 import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import AnimatedItem from '@/components/reactbits/AnimatedItem';
@@ -37,6 +38,7 @@ export default function RegisterScreen() {
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScreenContainer aurora header={<AppHeader title="" />}>
         <AnimatedItem style={{ gap: 14 }}>
+          <BrandLogo size={56} />
           <View>
             <AppText variant="h1">Buat Akun</AppText>
             <AppText variant="body" color={colors.textMuted}>Satu akun untuk semua cabang MotoCare.</AppText>
