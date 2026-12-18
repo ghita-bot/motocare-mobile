@@ -23,7 +23,9 @@ Sign in with a **customer** account or register a new one. Staff accounts use th
 
 ## Data flow
 
-`src/services/http.ts` sends Sanctum bearer tokens, unwraps the `{ success, message, data }` envelope, handles validation and expired sessions, and fetches all pages of customer lists. `adapters.ts` converts Eloquent snake_case, numeric IDs, decimal amounts and backend statuses to screen models. Screens refresh on focus and pull-to-refresh. Booking submission rechecks slot availability and sends the actual `booking_slot_id`; Laravel enforces capacity transactionally.
+`src/services/http.ts` sends Sanctum bearer tokens, unwraps the `{ success, message, data }` envelope, handles validation and expired sessions, and fetches all pages of customer lists. `adapters.ts` converts Eloquent snake_case, numeric IDs, decimal amounts and backend statuses to screen models. Screens refresh on focus and pull-to-refresh. Returning to the same screen keeps its loaded data visible while refreshing; changing account or query hides the previous results immediately. Booking submission rechecks slot availability and sends the actual `booking_slot_id`; Laravel enforces capacity transactionally.
+
+The home screen previews up to four vehicles, six services and three active branches. Each section shows loading cards during its first fetch, a useful empty card when the list is empty, and its own retry when fetching fails. An empty vehicle list links directly to adding a vehicle. One failed section does not hide the other sections, and pull-to-refresh remains active until all home requests settle.
 
 Vehicles require the series/brand, model, plate, year, engine number and frame number. Category chips come from the backend. Profile/default branch, review, notifications, reminders, service history, invoice and payment history use real endpoints.
 
@@ -38,4 +40,4 @@ npm test
 npx expo export --platform web
 ```
 
-The contract tests cover Laravel response envelopes, pagination, numeric/decimal adapters, payloads, unavailable slots, token expiry and customer-only login.
+Tests cover Laravel response envelopes, pagination, numeric/decimal adapters, payloads, unavailable slots, token expiry, customer-only login, home section loading/empty/error cards, screen refocus, account/query isolation, and async response ordering.
