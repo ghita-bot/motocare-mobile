@@ -11,7 +11,9 @@ import { colors } from '@/constants/theme';
 
 export default function ScheduleStep() {
   const { branchId, date, time, setDate, setTime } = useBookingDraft();
-  const { data, loading } = useFetch(() => (date ? branchService.availability(branchId!, date) : Promise.resolve([])), [branchId, date]);
+  const { data, loading, error, reload } = useFetch(() => (date ? branchService.availability(branchId!, date) : Promise.resolve([])), [branchId, date]);
+
+  if (error) return <EmptyState title="Gagal memuat data" subtitle={error} actionLabel="Coba Lagi" onAction={reload} />;
 
   return (
     <View style={{ gap: 18 }}>

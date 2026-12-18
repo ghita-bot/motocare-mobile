@@ -1,3 +1,4 @@
+import EmptyState from '@/components/ui/EmptyState';
 import { View } from 'react-native';
 import { useBookingDraft } from '@/store/bookingDraftStore';
 import { branchService } from '@/services/branchService';
@@ -11,10 +12,12 @@ import { formatDuration, formatRupiah } from '@/utils/format';
 
 export default function ServiceStep() {
   const { branchId, serviceIds, toggleService } = useBookingDraft();
-  const { data, loading } = useFetch(() => branchService.services(branchId!), [branchId]);
+  const { data, loading, error, reload } = useFetch(() => branchService.services(branchId!), [branchId]);
 
   if (loading && !data) return <LoadingView />;
   const picked = data?.filter((s) => serviceIds.includes(s.id)) ?? [];
+
+  if (error) return <EmptyState title="Gagal memuat data" subtitle={error} actionLabel="Coba Lagi" onAction={reload} />;
 
   return (
     <View style={{ gap: 12 }}>

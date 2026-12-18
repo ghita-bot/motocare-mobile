@@ -18,7 +18,7 @@ const LABEL = ['', 'Sangat buruk', 'Kurang puas', 'Cukup', 'Puas', 'Sangat puas!
 
 export default function ReviewScreen() {
   const { bookingId } = useLocalSearchParams<{ bookingId: string }>();
-  const { data: b, loading } = useFetch(() => bookingService.get(bookingId), [bookingId]);
+  const { data: b, loading, error, reload } = useFetch(() => bookingService.get(bookingId), [bookingId]);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
   const [sending, setSending] = useState(false);
@@ -37,7 +37,7 @@ export default function ReviewScreen() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScreenContainer header={<AppHeader title="Beri Ulasan" />} footer={<Button title="Kirim Ulasan" icon="send" loading={sending} onPress={send} />}>
+      <ScreenContainer error={error} onRetry={reload} header={<AppHeader title="Beri Ulasan" />} footer={<Button title="Kirim Ulasan" icon="send" loading={sending} onPress={send} />}>
         {loading || !b ? <LoadingView /> : (
           <View style={{ gap: 18 }}>
             <Card style={{ alignItems: 'center', gap: 14, paddingVertical: 24 }}>

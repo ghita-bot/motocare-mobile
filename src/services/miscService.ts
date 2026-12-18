@@ -1,35 +1,9 @@
 import type { AppNotification, MaintenanceReminder, ReviewPayload } from '@/types';
-import { USE_MOCK } from './config';
-import { db } from '@/data/db';
-import { http, mock } from './http';
-
+import { http, list } from './http';
+import { mapNotification, mapReminder, type Row } from './adapters';
 export const notificationService = {
-  /** GET /notifications */
-  list: (): Promise<AppNotification[]> =>
-    USE_MOCK ? mock(() => [...db.notifications].sort((a, b) => b.createdAt.localeCompare(a.createdAt)), 350) : http('/notifications'),
-
-  /** POST /notifications/read-all */
-  markAllRead: (): Promise<void> =>
-    USE_MOCK
-      ? mock(() => {
-          db.notifications = db.notifications.map((n) => ({ ...n, read: true }));
-        }, 200)
-      : http('/notifications/read-all', { method: 'POST' }),
+  list: async (): Promise<AppNotification[]> => (await list<Row>('/notifications')).map(mapNotification),
+  markAllRead: async (): Promise<void> => { await http('/notifications/read-all', { method: 'POST' }); },
 };
-
-export const reminderService = {
-  /** GET /maintenance-reminders */
-  list: (): Promise<MaintenanceReminder[]> =>
-    USE_MOCK ? mock(() => [...db.reminders], 350) : http('/maintenance-reminders'),
-};
-
-export const reviewService = {
-  /** POST /reviews */
-  create: (p: ReviewPayload): Promise<void> =>
-    USE_MOCK
-      ? mock(() => {
-          const b = db.bookings.find((x) => x.id === p.bookingId);
-          if (b) b.reviewed = true;
-        }, 700)
-      : http('/reviews', { method: 'POST', body: p }),
-};
+export const reminderService = { list: async (): Promise<MaintenanceReminder[]> => (await http<Row[]>('/maintenance-reminders')).filter(r => r.next_service_date || r.next_odometer).map(mapReminder) };
+export const reviewService = { create: async ({ bookingId, ...body }: ReviewPayload): Promise<void> => { await http(`/bookings/${bookingId}/review`, { method: 'POST', body }); } };

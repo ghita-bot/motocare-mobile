@@ -29,13 +29,15 @@ export default function BranchDetailScreen() {
   const isDefault = user?.defaultBranchId === id;
 
   const makeDefault = async () => {
-    const u = await authService.updateProfile({ defaultBranchId: id });
-    updateUser(u);
-    Alert.alert('Berhasil', 'Cabang ini dijadikan cabang utama.');
+    try {
+      const u = await authService.updateProfile({ defaultBranchId: id });
+      updateUser(u);
+      Alert.alert('Berhasil', 'Cabang ini dijadikan cabang utama.');
+    } catch (e) { Alert.alert('Gagal', e instanceof Error ? e.message : 'Coba lagi'); }
   };
 
   return (
-    <ScreenContainer
+    <ScreenContainer error={branch.error || svc.error} onRetry={() => { branch.refetch(); svc.refetch(); }}
       header={<AppHeader title="Detail Cabang" />}
       footer={b && <Button title="Booking di Cabang Ini" icon="calendar" onPress={() => { setBranch(b.id); router.push('/booking/new'); }} />}
     >

@@ -11,9 +11,9 @@ import AnimatedItem from '@/components/reactbits/AnimatedItem';
 import { View } from 'react-native';
 
 export default function VehiclesScreen() {
-  const { data, loading, refreshing, refetch } = useFetch(vehicleService.list);
+  const { data, loading, refreshing, refetch, error } = useFetch(vehicleService.list);
   return (
-    <ScreenContainer
+    <ScreenContainer error={error} onRetry={refetch}
       header={<AppHeader title="Kendaraan Saya" subtitle="Berlaku di semua cabang" />}
       footer={<Button title="Tambah Kendaraan" icon="add" onPress={() => router.push('/vehicles/add')} />}
       refreshing={refreshing}

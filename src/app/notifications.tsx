@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Alert, View } from 'react-native';
 import { notificationService } from '@/services/miscService';
 import { useFetch } from '@/hooks/useFetch';
 import ScreenContainer from '@/components/ui/ScreenContainer';
@@ -10,12 +10,12 @@ import NotificationItem from '@/components/notification/NotificationItem';
 import AnimatedItem from '@/components/reactbits/AnimatedItem';
 
 export default function NotificationsScreen() {
-  const { data, loading, refreshing, refetch, reload } = useFetch(notificationService.list);
+  const { data, loading, refreshing, refetch, reload, error } = useFetch(notificationService.list);
   const unread = (data ?? []).some((n) => !n.read);
 
   return (
-    <ScreenContainer
-      header={<AppHeader title="Notifikasi" right={unread ? <Button title="Baca semua" size="sm" variant="ghost" onPress={async () => { await notificationService.markAllRead(); reload(); }} /> : undefined} />}
+    <ScreenContainer error={error} onRetry={reload}
+      header={<AppHeader title="Notifikasi" right={unread ? <Button title="Baca semua" size="sm" variant="ghost" onPress={async () => { try { await notificationService.markAllRead(); reload(); } catch (e) { Alert.alert('Gagal', e instanceof Error ? e.message : 'Coba lagi'); } }} /> : undefined} />}
       refreshing={refreshing}
       onRefresh={refetch}
     >

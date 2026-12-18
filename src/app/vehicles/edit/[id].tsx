@@ -10,12 +10,12 @@ import VehicleForm from '@/components/vehicle/VehicleForm';
 
 export default function EditVehicleScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data, loading } = useFetch(() => vehicleService.get(id), [id]);
+  const { data, loading, error, reload } = useFetch(() => vehicleService.get(id), [id]);
   const [saving, setSaving] = useState(false);
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScreenContainer header={<AppHeader title="Edit Kendaraan" />}>
+      <ScreenContainer error={error} onRetry={reload} header={<AppHeader title="Edit Kendaraan" />}>
         {loading || !data ? <LoadingView /> : (
           <VehicleForm
             initial={data}

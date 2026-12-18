@@ -11,10 +11,9 @@ import EmptyState from '@/components/ui/EmptyState';
 import ServiceCard from '@/components/service/ServiceCard';
 import AnimatedItem from '@/components/reactbits/AnimatedItem';
 
-const CATEGORIES = ['Semua', 'Servis Rutin', 'Mesin', 'Rem & Suspensi', 'Kelistrikan', 'Body & Detailing'];
-
 export default function ServicesScreen() {
-  const { data, loading, refreshing, refetch } = useFetch(catalogService.list);
+  const { data, loading, refreshing, refetch, error } = useFetch(catalogService.list);
+  const categories = ['Semua', ...new Set((data ?? []).map(s => s.category))];
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('Semua');
 
@@ -24,12 +23,12 @@ export default function ServicesScreen() {
   );
 
   return (
-    <ScreenContainer tabbed header={<AppHeader title="Katalog Servis" subtitle="Estimasi harga & durasi" showBack={false} />} refreshing={refreshing} onRefresh={refetch}>
+    <ScreenContainer error={error} onRetry={refetch} tabbed header={<AppHeader title="Katalog Servis" subtitle="Estimasi harga & durasi" showBack={false} />} refreshing={refreshing} onRefresh={refetch}>
       <View style={{ gap: 14 }}>
         <SearchBar value={q} onChangeText={setQ} placeholder="Cari layanan..." />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} style={{ marginHorizontal: -20 }}>
           <View style={{ width: 12 }} />
-          {CATEGORIES.map((c) => <Chip key={c} label={c} active={cat === c} onPress={() => setCat(c)} />)}
+          {categories.map((c) => <Chip key={c} label={c} active={cat === c} onPress={() => setCat(c)} />)}
           <View style={{ width: 12 }} />
         </ScrollView>
         {loading ? <LoadingView /> : list.length === 0 ? (

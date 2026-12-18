@@ -18,11 +18,11 @@ export default function BranchesScreen() {
   const [q, setQ] = useState('');
   const [city, setCity] = useState('Semua');
   const defaultId = useAuthStore((s) => s.user?.defaultBranchId);
-  const { data, loading } = useFetch(() => branchService.list(q), [q]);
+  const { data, loading, error, reload } = useFetch(() => branchService.list(q), [q]);
   const list = (data ?? []).filter((b) => city === 'Semua' || b.city === city);
 
   return (
-    <ScreenContainer header={<AppHeader title="Cabang MotoCare" subtitle={`${data?.length ?? 0} cabang aktif`} />}>
+    <ScreenContainer error={error} onRetry={reload} header={<AppHeader title="Cabang MotoCare" subtitle={`${data?.length ?? 0} cabang aktif`} />}>
       <View style={{ gap: 14 }}>
         <SearchBar value={q} onChangeText={setQ} placeholder="Cari cabang atau alamat..." />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>

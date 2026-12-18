@@ -9,9 +9,9 @@ import ReminderCard from '@/components/reminder/ReminderCard';
 import AnimatedItem from '@/components/reactbits/AnimatedItem';
 
 export default function RemindersScreen() {
-  const { data, loading, refreshing, refetch } = useFetch(reminderService.list);
+  const { data, loading, refreshing, refetch, error } = useFetch(reminderService.list);
   return (
-    <ScreenContainer header={<AppHeader title="Pengingat Perawatan" subtitle="Berdasarkan riwayat & odometer" />} refreshing={refreshing} onRefresh={refetch}>
+    <ScreenContainer error={error} onRetry={refetch} header={<AppHeader title="Pengingat Perawatan" subtitle="Berdasarkan riwayat & odometer" />} refreshing={refreshing} onRefresh={refetch}>
       <View style={{ gap: 12 }}>
         {loading ? <LoadingView /> : !data?.length ? <EmptyState icon="alarm-outline" title="Tidak ada pengingat" subtitle="Motor Anda dalam kondisi terawat 👍" /> :
           data.map((r, i) => <AnimatedItem key={r.id} index={i}><ReminderCard reminder={r} /></AnimatedItem>)}

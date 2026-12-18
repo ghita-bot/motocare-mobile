@@ -1,19 +1,7 @@
 import type { Service } from '@/types';
-import { USE_MOCK } from './config';
-import { db } from '@/data/db';
-import { http, mock, ApiError } from './http';
-
+import { http, list } from './http';
+import { mapService, type Row } from './adapters';
 export const catalogService = {
-  /** GET /services */
-  list: (): Promise<Service[]> => (USE_MOCK ? mock(() => db.services) : http('/services')),
-
-  /** GET /services/:id */
-  get: (id: string): Promise<Service> =>
-    USE_MOCK
-      ? mock(() => {
-          const s = db.services.find((x) => x.id === id);
-          if (!s) throw new ApiError('Layanan tidak ditemukan', 404);
-          return s;
-        })
-      : http(`/services/${id}`),
+  list: async (): Promise<Service[]> => (await list<Row>('/services')).map(mapService),
+  get: async (id: string): Promise<Service> => mapService(await http<Row>(`/services/${id}`)),
 };

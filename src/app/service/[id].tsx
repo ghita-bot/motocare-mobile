@@ -18,11 +18,11 @@ import AnimatedItem from '@/components/reactbits/AnimatedItem';
 
 export default function ServiceDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data: s, loading } = useFetch(() => catalogService.get(id), [id]);
+  const { data: s, loading, error, reload } = useFetch(() => catalogService.get(id), [id]);
   const setServices = useBookingDraft((st) => st.setServices);
 
   return (
-    <ScreenContainer
+    <ScreenContainer error={error} onRetry={reload}
       header={<AppHeader title="Detail Layanan" />}
       footer={s && <Button title="Booking Layanan Ini" icon="calendar" onPress={() => { setServices([s.id]); router.push('/booking/new'); }} />}
     >

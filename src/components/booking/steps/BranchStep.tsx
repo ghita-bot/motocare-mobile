@@ -1,3 +1,4 @@
+import EmptyState from '@/components/ui/EmptyState';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useBookingDraft } from '@/store/bookingDraftStore';
@@ -15,7 +16,9 @@ export default function BranchStep() {
   const { branchId, setBranch } = useBookingDraft();
   const defaultBranch = useAuthStore((s) => s.user?.defaultBranchId);
   const [q, setQ] = useState('');
-  const { data, loading } = useFetch(() => branchService.list(q), [q]);
+  const { data, loading, error, reload } = useFetch(() => branchService.list(q), [q]);
+
+  if (error) return <EmptyState title="Gagal memuat data" subtitle={error} actionLabel="Coba Lagi" onAction={reload} />;
 
   return (
     <View style={{ gap: 12 }}>

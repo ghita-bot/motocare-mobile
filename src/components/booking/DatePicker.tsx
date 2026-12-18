@@ -1,4 +1,4 @@
-import { ScrollView, View } from 'react-native';
+import { ScrollView } from 'react-native';
 import { colors } from '@/constants/theme';
 import { addDays, dayNumber, dayShort, monthShort, toISODate } from '@/utils/format';
 import AppText from '@/components/ui/AppText';

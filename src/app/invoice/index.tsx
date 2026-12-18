@@ -22,7 +22,7 @@ export default function InvoicesScreen() {
   const payments = useFetch(paymentService.list);
 
   return (
-    <ScreenContainer header={<AppHeader title="Invoice & Pembayaran" />} refreshing={invoices.refreshing} onRefresh={() => { invoices.refetch(); payments.refetch(); }}>
+    <ScreenContainer error={invoices.error || payments.error} onRetry={() => { invoices.refetch(); payments.refetch(); }} header={<AppHeader title="Invoice & Pembayaran" />} refreshing={invoices.refreshing} onRefresh={() => { invoices.refetch(); payments.refetch(); }}>
       <View style={{ gap: 14 }}>
         <View style={{ flexDirection: 'row', gap: 8 }}>
           {TABS.map((t) => <Chip key={t} label={t} active={tab === t} onPress={() => setTab(t)} />)}

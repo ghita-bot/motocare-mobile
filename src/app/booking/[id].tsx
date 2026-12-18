@@ -20,7 +20,7 @@ import AnimatedItem from '@/components/reactbits/AnimatedItem';
 
 export default function BookingDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data: b, loading, refetch, refreshing, setData } = useFetch(() => bookingService.get(id), [id]);
+  const { data: b, loading, refetch, refreshing, setData, error } = useFetch(() => bookingService.get(id), [id]);
   const [cancelling, setCancelling] = useState(false);
 
   const cancel = () =>
@@ -44,13 +44,13 @@ export default function BookingDetailScreen() {
   let footer;
   if (b) {
     if (['PENDING', 'CONFIRMED'].includes(b.status)) footer = <Button title="Batalkan Booking" variant="danger" loading={cancelling} onPress={cancel} />;
-    else if (b.status === 'WAITING_PAYMENT' && b.invoiceId) footer = <Button title="Bayar Sekarang" icon="card" onPress={() => router.push(`/invoice/${b.invoiceId}`)} />;
+    else if (b.status === 'WAITING_PAYMENT' && b.invoiceId) footer = <Button title="Lihat Tagihan" icon="card" onPress={() => router.push(`/invoice/${b.invoiceId}`)} />;
     else if (b.status === 'COMPLETED' && !b.reviewed) footer = <Button title="Beri Ulasan" icon="star" onPress={() => router.push(`/review/${b.id}`)} />;
     else if (b.status === 'COMPLETED' && b.invoiceId) footer = <Button title="Lihat Invoice" variant="secondary" icon="receipt" onPress={() => router.push(`/invoice/${b.invoiceId}`)} />;
   }
 
   return (
-    <ScreenContainer header={<AppHeader title="Detail Booking" subtitle={b?.bookingCode} />} footer={footer} refreshing={refreshing} onRefresh={refetch}>
+    <ScreenContainer error={error} onRetry={refetch} header={<AppHeader title="Detail Booking" subtitle={b?.bookingCode} />} footer={footer} refreshing={refreshing} onRefresh={refetch}>
       {loading || !b ? <LoadingView /> : (
         <View style={{ gap: 20 }}>
           <AnimatedItem>

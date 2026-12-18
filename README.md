@@ -1,56 +1,41 @@
-# Welcome to your Expo app 👋
+# MotoCare Mobile
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Expo SDK 58 / React Native customer app connected directly to the Laravel API in `../motocare-api`. There is no mock fallback. Existing files under `src/data` are unused design fixtures and are not imported by the app service layer.
 
-## Get started
+## Run
 
-1. Install dependencies
+Use Node 22.13+ or 24.3+ (see `.nvmrc`), then:
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```sh
+npm ci
+npm start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Run the API with `php artisan serve --host=0.0.0.0 --port=8000`. The API base URL defaults to port 8000 on the Expo Metro host for Expo Go, the browser host on web, or localhost / Android emulator host otherwise. For an installed build, remote backend, tunnel, or custom port, create `.env.local`:
 
-### Other setup steps
+```dotenv
+EXPO_PUBLIC_API_BASE_URL=http://192.168.1.10:8000/api/v1
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Use your Mac's current LAN IP for a physical device, on the same network; use an HTTPS URL for a deployed backend. Reload the app after changing the environment. This variable is a public URL, never a database password or Supabase secret. The app talks only to Laravel.
 
-## Learn more
+Sign in with a **customer** account or register a new one. Staff accounts use the Laravel dashboard. First registration and password changes require at least 10 characters. Old mock sessions are discarded automatically.
 
-To learn more about developing your project with Expo, look at the following resources:
+## Data flow
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+`src/services/http.ts` sends Sanctum bearer tokens, unwraps the `{ success, message, data }` envelope, handles validation and expired sessions, and fetches all pages of customer lists. `adapters.ts` converts Eloquent snake_case, numeric IDs, decimal amounts and backend statuses to screen models. Screens refresh on focus and pull-to-refresh. Booking submission rechecks slot availability and sends the actual `booking_slot_id`; Laravel enforces capacity transactionally.
 
-## Join the community
+Vehicles require the series/brand, model, plate, year, engine number and frame number. Category chips come from the backend. Profile/default branch, review, notifications, reminders, service history, invoice and payment history use real endpoints.
 
-Join our community of developers creating universal apps.
+Payments are received and recorded by staff in the dashboard. The mobile app displays invoices and their updated payment status. No payment gateway or automatic online charge is implemented. Password reset uses Laravel email links and requires a working mail configuration for actual delivery.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Verify
+
+```sh
+npm run typecheck
+npm run lint
+npm test
+npx expo export --platform web
+```
+
+The contract tests cover Laravel response envelopes, pagination, numeric/decimal adapters, payloads, unavailable slots, token expiry and customer-only login.

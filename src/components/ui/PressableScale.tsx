@@ -18,11 +18,11 @@ export default function PressableScale({ style, children, scaleTo = 0.96, onPres
     <APressable
       {...rest}
       onPressIn={(e) => {
-        s.value = withSpring(scaleTo, { damping: 18, stiffness: 320 });
+        s.set(withSpring(scaleTo, { damping: 18, stiffness: 320 }));
         onPressIn?.(e);
       }}
       onPressOut={(e) => {
-        s.value = withSpring(1, { damping: 14, stiffness: 260 });
+        s.set(withSpring(1, { damping: 14, stiffness: 260 }));
         onPressOut?.(e);
       }}
       style={[style, anim]}

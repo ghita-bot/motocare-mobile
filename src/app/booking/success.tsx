@@ -16,7 +16,7 @@ import AnimatedItem from '@/components/reactbits/AnimatedItem';
 
 export default function BookingSuccessScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data: b } = useFetch(() => bookingService.get(id), [id]);
+  const { data: b, error, reload } = useFetch(() => bookingService.get(id), [id]);
   const s = useSharedValue(0);
   useEffect(() => {
     s.value = withDelay(150, withSpring(1, { damping: 9 }));
@@ -24,7 +24,7 @@ export default function BookingSuccessScreen() {
   const pop = useAnimatedStyle(() => ({ transform: [{ scale: s.value }], opacity: s.value }));
 
   return (
-    <ScreenContainer
+    <ScreenContainer error={error} onRetry={reload}
       scroll={false}
       footer={
         <View style={{ gap: 10 }}>

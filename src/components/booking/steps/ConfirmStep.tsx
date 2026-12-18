@@ -1,3 +1,4 @@
+import EmptyState from '@/components/ui/EmptyState';
 import { View } from 'react-native';
 import { useBookingDraft } from '@/store/bookingDraftStore';
 import { branchService } from '@/services/branchService';
@@ -11,7 +12,7 @@ import { colors } from '@/constants/theme';
 
 export default function ConfirmStep() {
   const { vehicleId, branchId, serviceIds, date, time, notes, setNotes } = useBookingDraft();
-  const { data, loading } = useFetch(async () => {
+  const { data, loading, error, reload } = useFetch(async () => {
     const [vehicle, branch, services] = await Promise.all([
       vehicleService.get(vehicleId!), branchService.get(branchId!), branchService.services(branchId!),
     ]);
@@ -19,6 +20,8 @@ export default function ConfirmStep() {
   }, [vehicleId, branchId, serviceIds.join(',')]);
 
   if (loading && !data) return <LoadingView />;
+
+  if (error) return <EmptyState title="Gagal memuat data" subtitle={error} actionLabel="Coba Lagi" onAction={reload} />;
 
   return (
     <View style={{ gap: 14 }}>

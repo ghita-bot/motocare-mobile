@@ -6,7 +6,7 @@ import { colors } from '@/constants/theme';
 import { vehicleService } from '@/services/vehicleService';
 import { useBookingDraft } from '@/store/bookingDraftStore';
 import { useFetch } from '@/hooks/useFetch';
-import { formatKm } from '@/utils/format';
+import { formatKm, formatNumber } from '@/utils/format';
 import ScreenContainer from '@/components/ui/ScreenContainer';
 import AppHeader from '@/components/ui/AppHeader';
 import AppText from '@/components/ui/AppText';
@@ -19,7 +19,6 @@ import TiltCard from '@/components/reactbits/TiltCard';
 import CountUp from '@/components/reactbits/CountUp';
 import AnimatedItem from '@/components/reactbits/AnimatedItem';
 import ServiceHistoryItem from '@/components/vehicle/ServiceHistoryItem';
-import { formatNumber } from '@/utils/format';
 
 export default function VehicleDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -41,7 +40,7 @@ export default function VehicleDetailScreen() {
   );
 
   return (
-    <ScreenContainer
+    <ScreenContainer error={vehicle.error || history.error} onRetry={() => { vehicle.refetch(); history.refetch(); }}
       header={<AppHeader title="Detail Kendaraan" right={v && <View style={{ flexDirection: 'row', gap: 8 }}>{icon('create-outline', () => router.push(`/vehicles/edit/${id}`), colors.text)}{icon('trash-outline', confirmDelete, colors.danger)}</View>} />}
       footer={v && <Button title="Booking Servis untuk Motor Ini" icon="calendar" onPress={() => { setVehicle(v.id); router.push('/booking/new'); }} />}
     >

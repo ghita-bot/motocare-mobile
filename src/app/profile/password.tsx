@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, View } from 'react-native';
+import { useAuthStore } from '@/store/authStore';
+import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import { router } from 'expo-router';
 import { colors } from '@/constants/theme';
 import { authService } from '@/services/authService';
@@ -18,12 +19,13 @@ export default function ChangePasswordScreen() {
 
   const save = async () => {
     setError('');
-    if (newPassword.length < 6) return setError('Password baru minimal 6 karakter');
+    if (newPassword.length < 10) return setError('Password baru minimal 10 karakter');
     if (newPassword !== confirm) return setError('Konfirmasi password tidak sama');
     try {
       setSaving(true);
       await authService.changePassword({ oldPassword, newPassword });
-      Alert.alert('Berhasil', 'Password berhasil diubah.', [{ text: 'OK', onPress: () => router.back() }]);
+      useAuthStore.getState().logout();
+      router.replace('/(auth)/login');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Gagal mengubah password');
     } finally {

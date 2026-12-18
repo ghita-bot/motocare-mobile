@@ -12,15 +12,15 @@ import AnimatedItem from '@/components/reactbits/AnimatedItem';
 
 export default function LoginScreen() {
   const login = useAuthStore((s) => s.login);
-  const [email, setEmail] = useState('rizky@motocare.id');
-  const [password, setPassword] = useState('password123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   const submit = async () => {
     setError('');
     if (!email.includes('@')) return setError('Format email tidak valid');
-    if (password.length < 6) return setError('Password minimal 6 karakter');
+    if (!password) return setError('Password wajib diisi');
     try {
       setLoading(true);
       await login(email.trim(), password);
@@ -57,7 +57,6 @@ export default function LoginScreen() {
             <AppText variant="body" color={colors.textMuted}>Belum punya akun?</AppText>
             <Link href="/(auth)/register"><AppText variant="bodyMd" color={colors.primary}>Daftar</AppText></Link>
           </View>
-          <AppText variant="caption" color={colors.textDim} align="center" style={{ marginTop: 8 }}>Mode demo: akun sudah terisi otomatis</AppText>
         </AnimatedItem>
       </ScreenContainer>
     </KeyboardAvoidingView>

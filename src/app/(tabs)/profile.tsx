@@ -33,7 +33,7 @@ export default function ProfileScreen() {
   };
 
   return (
-    <ScreenContainer tabbed aurora>
+    <ScreenContainer error={bookings.error || vehicles.error || invoices.error || notifs.error} onRetry={() => { bookings.refetch(); vehicles.refetch(); invoices.refetch(); notifs.refetch(); }} tabbed aurora>
       <ProfileHeader user={user} />
       <AnimatedItem index={1}>
         <StatsRow

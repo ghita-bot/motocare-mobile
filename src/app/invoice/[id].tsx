@@ -1,13 +1,11 @@
-import { useState } from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import { colors } from '@/constants/theme';
-import { invoiceService, paymentService } from '@/services/invoiceService';
+import { invoiceService } from '@/services/invoiceService';
 import { useFetch } from '@/hooks/useFetch';
-import { formatDateTime, formatRupiah } from '@/utils/format';
-import type { PaymentMethod } from '@/types';
+import { formatDateTime, formatRupiah, formatNumber } from '@/utils/format';
 import ScreenContainer from '@/components/ui/ScreenContainer';
 import AppHeader from '@/components/ui/AppHeader';
 import AppText from '@/components/ui/AppText';
@@ -15,36 +13,19 @@ import Card from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import SectionHeader from '@/components/ui/SectionHeader';
 import LoadingView from '@/components/ui/LoadingView';
-import PaymentMethodSheet from '@/components/invoice/PaymentMethodSheet';
 import AnimatedItem from '@/components/reactbits/AnimatedItem';
 import CountUp from '@/components/reactbits/CountUp';
-import { formatNumber } from '@/utils/format';
 
 export default function InvoiceDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data: inv, loading, reload } = useFetch(() => invoiceService.get(id), [id]);
-  const [method, setMethod] = useState<PaymentMethod | null>(null);
-  const [paying, setPaying] = useState(false);
-
-  const pay = async () => {
-    if (!method) return;
-    try {
-      setPaying(true);
-      await paymentService.pay({ invoiceId: id, method });
-      await reload();
-    } catch (e) {
-      Alert.alert('Pembayaran gagal', e instanceof Error ? e.message : 'Coba lagi');
-    } finally {
-      setPaying(false);
-    }
-  };
-
+  const { data: inv, loading, error, reload } = useFetch(() => invoiceService.get(id), [id]);
   const paid = inv?.status === 'PAID';
 
   return (
     <ScreenContainer
       header={<AppHeader title="Detail Invoice" subtitle={inv?.invoiceNumber} />}
-      footer={inv && !paid && <Button title={method ? `Bayar ${formatRupiah(inv.total)}` : 'Pilih metode pembayaran'} icon="lock-closed" disabled={!method} loading={paying} onPress={pay} />}
+      error={error} onRetry={reload}
+      footer={inv && !paid && <Button title="Perbarui Status Pembayaran" icon="refresh" onPress={reload} />}
     >
       {loading || !inv ? <LoadingView /> : (
         <View style={{ gap: 20 }}>
@@ -78,9 +59,11 @@ export default function InvoiceDetailScreen() {
                 <AppText variant="bodyMd">{formatRupiah(inv.subtotal)}</AppText>
               </View>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                <AppText variant="body" color={colors.textMuted}>PPN 11%</AppText>
+                <AppText variant="body" color={colors.textMuted}>Pajak</AppText>
                 <AppText variant="bodyMd">{formatRupiah(inv.tax)}</AppText>
               </View>
+              {!!inv.paidAmount && !paid && <View style={{ gap: 10 }}><View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><AppText>Sudah Dibayar</AppText><AppText>{formatRupiah(inv.paidAmount)}</AppText></View><View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><AppText>Sisa Tagihan</AppText><AppText>{formatRupiah(inv.balance ?? inv.total)}</AppText></View></View>}
+              {!!inv.discount && <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><AppText>Diskon</AppText><AppText>{formatRupiah(inv.discount)}</AppText></View>}
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                 <AppText variant="h3">Total</AppText>
                 <AppText variant="h3" color={colors.primary}>{formatRupiah(inv.total)}</AppText>
@@ -97,8 +80,7 @@ export default function InvoiceDetailScreen() {
             </AnimatedItem>
           ) : (
             <AnimatedItem index={2}>
-              <SectionHeader title="Metode Pembayaran" />
-              <PaymentMethodSheet value={method} onChange={setMethod} />
+              <Card><AppText variant="body">Pembayaran dilakukan melalui petugas {inv.branchName}. Status tagihan diperbarui setelah pembayaran dicatat oleh admin.</AppText></Card>
             </AnimatedItem>
           )}
         </View>

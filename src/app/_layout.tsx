@@ -13,6 +13,7 @@ import {
   PlusJakartaSans_800ExtraBold,
 } from '@expo-google-fonts/plus-jakarta-sans';
 import { colors } from '@/constants/theme';
+import { authService } from '@/services/authService';
 import { useAuthStore } from '@/store/authStore';
 
 SplashScreen.preventAutoHideAsync();
@@ -43,6 +44,15 @@ export default function RootLayout() {
   const hydrated = useAuthStore((s) => s.hydrated);
 
   useAuthGuard();
+  const token = useAuthStore(s => s.token);
+  useEffect(() => {
+    if (!hydrated || !token) return;
+    authService.me().then(user => {
+      if (useAuthStore.getState().token !== token) return;
+      if (user.role !== 'CUSTOMER') useAuthStore.getState().logout();
+      else useAuthStore.getState().updateUser(user);
+    }).catch(() => undefined);
+  }, [hydrated, token]);
 
   useEffect(() => {
     if (fontsLoaded && hydrated) SplashScreen.hideAsync();

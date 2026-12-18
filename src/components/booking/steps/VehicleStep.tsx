@@ -13,10 +13,12 @@ import { colors } from '@/constants/theme';
 
 export default function VehicleStep() {
   const { vehicleId, setVehicle } = useBookingDraft();
-  const { data, loading } = useFetch(vehicleService.list);
+  const { data, loading, error, reload } = useFetch(vehicleService.list);
 
+  if (error) return <EmptyState title="Gagal memuat data" subtitle={error} actionLabel="Coba Lagi" onAction={reload} />;
   if (loading) return <LoadingView />;
   if (!data?.length) return <EmptyState icon="bicycle-outline" title="Belum ada kendaraan" subtitle="Tambahkan motor Anda terlebih dahulu." actionLabel="Tambah Kendaraan" onAction={() => router.push('/vehicles/add')} />;
+
 
   return (
     <View style={{ gap: 12 }}>

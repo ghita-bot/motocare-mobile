@@ -24,8 +24,8 @@ export default function SpotlightCard({ children, style, spotlightColor = '#FFFF
   }));
 
   const move = (e: GestureResponderEvent) => {
-    x.value = e.nativeEvent.pageX - origin.current.x;
-    y.value = e.nativeEvent.pageY - origin.current.y;
+    x.set(e.nativeEvent.pageX - origin.current.x);
+    y.set(e.nativeEvent.pageY - origin.current.y);
   };
 
   const start = (e: GestureResponderEvent) => {
@@ -33,14 +33,14 @@ export default function SpotlightCard({ children, style, spotlightColor = '#FFFF
     const py = e.nativeEvent.pageY;
     ref.current?.measureInWindow((ox, oy) => {
       origin.current = { x: ox, y: oy };
-      x.value = px - ox;
-      y.value = py - oy;
+      x.set(px - ox);
+      y.set(py - oy);
     });
-    o.value = withTiming(1, { duration: 150 });
+    o.set(withTiming(1, { duration: 150 }));
   };
 
   const end = () => {
-    o.value = withTiming(0, { duration: 500 });
+    o.set(withTiming(0, { duration: 500 }));
   };
 
   return (

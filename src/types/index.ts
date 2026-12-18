@@ -22,6 +22,8 @@ export interface Vehicle {
   color: string;
   mileage: number;
   photoUrl?: string;
+  engineNumber?: string;
+  frameNumber?: string;
 }
 
 export interface Branch {
@@ -120,6 +122,7 @@ export interface CreateBookingPayload {
 }
 
 export interface TimeSlot {
+  id?: string;
   time: string;
   capacity: number;
   booked: number;
@@ -150,7 +153,7 @@ export interface ServiceRecord {
 }
 
 export type InvoiceStatus = 'UNPAID' | 'PAID';
-export type PaymentMethod = 'QRIS' | 'TRANSFER' | 'EWALLET' | 'CASH';
+export type PaymentMethod = 'QRIS' | 'TRANSFER' | 'EWALLET' | 'CASH' | 'CARD';
 
 export interface Invoice {
   id: string;
@@ -163,6 +166,9 @@ export interface Invoice {
   status: InvoiceStatus;
   items: ServiceRecordItem[];
   subtotal: number;
+  discount?: number;
+  paidAmount?: number;
+  balance?: number;
   tax: number;
   total: number;
   paidAt?: string;

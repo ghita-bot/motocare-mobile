@@ -1,11 +1,11 @@
 import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { colors, IconName } from '@/constants/theme';
 import AppText from '@/components/ui/AppText';
 import PressableScale from '@/components/ui/PressableScale';
 
-const ITEMS: { label: string; icon: IconName; href: string }[] = [
+const ITEMS: { label: string; icon: IconName; href: Href }[] = [
   { label: 'Kendaraan', icon: 'bicycle-outline', href: '/vehicles' },
   { label: 'Cabang', icon: 'storefront-outline', href: '/branches' },
   { label: 'Invoice', icon: 'receipt-outline', href: '/invoice' },

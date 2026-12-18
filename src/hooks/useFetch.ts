@@ -1,38 +1,39 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
+import { useAuthStore } from '@/store/authStore';
 
-/**
- * Hook fetch sederhana: load saat layar fokus, expose loading/error/refetch.
- * Bisa diganti React Query / SWR nanti tanpa mengubah service layer.
- */
 export function useFetch<T>(fn: () => Promise<T>, deps: unknown[] = []) {
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const first = useRef(true);
-
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const request = useRef(0);
+  const token = useAuthStore(s => s.token);
+  const callback = useRef(fn);
+  useEffect(() => { callback.current = fn; }, [fn]);
+  const queryKey = JSON.stringify(deps);
   const run = useCallback(async (mode: 'initial' | 'silent' | 'pull' = 'initial') => {
+    const current = ++request.current;
+    if (mode === 'initial') setLoading(true);
+    if (mode === 'pull') setRefreshing(true);
+    setError(null);
     try {
-      if (mode === 'initial') setLoading(true);
-      if (mode === 'pull') setRefreshing(true);
-      setError(null);
-      setData(await fn());
+      const result = await callback.current();
+      if (current === request.current) setData(result);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Gagal memuat data');
+      if (current === request.current) setError(e instanceof Error ? e.message : 'Gagal memuat data');
     } finally {
-      setLoading(false);
-      setRefreshing(false);
+      if (current === request.current) { setLoading(false); setRefreshing(false); }
     }
-  }, deps);
-
+  }, []);
   useFocusEffect(
     useCallback(() => {
-      run(first.current ? 'initial' : 'silent');
-      first.current = false;
-    }, [run]),
+      void queryKey;
+      setData(null);
+      if (token) void run();
+      else setLoading(false);
+      return () => { request.current++; };
+    }, [run, token, queryKey]),
   );
-
   return { data, loading, refreshing, error, refetch: () => run('pull'), reload: () => run('initial'), setData };
 }

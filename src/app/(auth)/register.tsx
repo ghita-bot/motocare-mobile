@@ -22,7 +22,7 @@ export default function RegisterScreen() {
     if (f.name.trim().length < 3) return setError('Nama minimal 3 karakter');
     if (!f.email.includes('@')) return setError('Format email tidak valid');
     if (f.phone.replace(/\D/g, '').length < 9) return setError('Nomor HP tidak valid');
-    if (f.password.length < 6) return setError('Password minimal 6 karakter');
+    if (f.password.length < 10) return setError('Password minimal 10 karakter');
     try {
       setLoading(true);
       await register(f);
@@ -44,7 +44,7 @@ export default function RegisterScreen() {
           <Input label="Nama Lengkap" icon="person-outline" placeholder="Nama Anda" value={f.name} onChangeText={set('name')} />
           <Input label="Email" icon="mail-outline" placeholder="nama@email.com" autoCapitalize="none" keyboardType="email-address" value={f.email} onChangeText={set('email')} />
           <Input label="No. HP" icon="call-outline" placeholder="08xx-xxxx-xxxx" keyboardType="phone-pad" value={f.phone} onChangeText={set('phone')} />
-          <Input label="Password" icon="lock-closed-outline" placeholder="Minimal 6 karakter" secure value={f.password} onChangeText={set('password')} />
+          <Input label="Password" icon="lock-closed-outline" placeholder="Minimal 10 karakter" secure value={f.password} onChangeText={set('password')} />
           {!!error && <AppText variant="caption" color={colors.danger}>{error}</AppText>}
           <Button title="Daftar" onPress={submit} loading={loading} style={{ marginTop: 6 }} />
           <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
